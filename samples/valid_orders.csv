@@ -1,0 +1,11 @@
+numero_pedido,cliente_id,fecha_entrega,estado,zona_entrega,requiere_refrigeracion
+PED-2026-001,1,2026-02-15,pendiente,Z1,false
+PED-2026-002,1,2026-02-20,confirmado,Z1,false
+PED-2026-003,2,2026-02-18,pendiente,Z2,true
+PED-2026-004,2,2026-02-25,confirmado,Z2,false
+PED-2026-005,3,2026-03-01,pendiente,Z3,false
+PED-2026-006,1,2026-03-05,confirmado,Z1,true
+PED-2026-007,4,2026-02-28,pendiente,Z4,false
+PED-2026-008,3,2026-03-10,confirmado,Z3,true
+PED-2026-009,2,2026-03-15,pendiente,Z2,false
+PED-2026-010,4,2026-03-20,confirmado,Z4,true

@@ -1,0 +1,297 @@
+{
+  "info": {
+    "_postman_id": "servicios-pedidos-collection",
+    "name": "Servicios Pedidos - JWT Testing",
+    "description": "Colección de requests para testing de la aplicación con JWT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/actuator/health",
+          "host": ["{{base_url}}"],
+          "path": ["actuator", "health"]
+        }
+      }
+    },
+    {
+      "name": "Generate Token - Quick",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/test/quick-token",
+          "host": ["{{base_url}}"],
+          "path": ["api", "test", "quick-token"]
+        },
+        "description": "Genera un token rápido con valores por defecto\n- Usuario: testuser\n- Expiración: 1 hora"
+      },
+      "response": []
+    },
+    {
+      "name": "Generate Token - Custom",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/test/generate-token?username=testuser&expirationSeconds=3600&role=ROLE_USER",
+          "host": ["{{base_url}}"],
+          "path": ["api", "test", "generate-token"],
+          "query": [
+            {
+              "key": "username",
+              "value": "testuser"
+            },
+            {
+              "key": "expirationSeconds",
+              "value": "3600"
+            },
+            {
+              "key": "role",
+              "value": "ROLE_USER"
+            }
+          ]
+        },
+        "description": "Genera un token personalizado con parámetros específicos"
+      },
+      "response": []
+    },
+    {
+      "name": "Generate Multiple Tokens",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/test/multi-tokens",
+          "host": ["{{base_url}}"],
+          "path": ["api", "test", "multi-tokens"]
+        },
+        "description": "Genera múltiples tokens para diferentes usuarios (user1, user2, admin)"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Éxito",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$randomUUID}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "/path/to/pedidos.csv",
+              "disabled": false
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": ["{{base_url}}"],
+          "path": ["pedidos", "cargar"]
+        },
+        "description": "Carga pedidos desde archivo CSV\n\nHeaders requeridos:\n- Authorization: Bearer <token>\n- Idempotency-Key: UUID único\n\nBody:\n- file: archivo CSV"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Sin Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$randomUUID}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "/path/to/pedidos.csv",
+              "disabled": false
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": ["{{base_url}}"],
+          "path": ["pedidos", "cargar"]
+        },
+        "description": "Intenta cargar pedidos sin token\nResultado esperado: 401 Unauthorized"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Token Inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer invalid.token.here",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$randomUUID}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "/path/to/pedidos.csv",
+              "disabled": false
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": ["{{base_url}}"],
+          "path": ["pedidos", "cargar"]
+        },
+        "description": "Intenta cargar pedidos con token inválido\nResultado esperado: 401 Unauthorized"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Sin Idempotency-Key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "/path/to/pedidos.csv",
+              "disabled": false
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": ["{{base_url}}"],
+          "path": ["pedidos", "cargar"]
+        },
+        "description": "Intenta cargar pedidos sin Idempotency-Key\nResultado esperado: 400 Bad Request"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Archivo Vacío",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$randomUUID}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "/path/to/empty.csv",
+              "disabled": false
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": ["{{base_url}}"],
+          "path": ["pedidos", "cargar"]
+        },
+        "description": "Intenta cargar archivo vacío\nResultado esperado: 400 Bad Request"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Archivo No-CSV",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$randomUUID}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "/path/to/document.txt",
+              "disabled": false
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": ["{{base_url}}"],
+          "path": ["pedidos", "cargar"]
+        },
+        "description": "Intenta cargar archivo con extensión no-CSV\nResultado esperado: 400 Bad Request"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string",
+      "description": "Token JWT - Se obtiene del endpoint /api/test/quick-token"
+    }
+  ]
+}

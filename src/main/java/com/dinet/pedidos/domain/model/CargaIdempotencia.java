@@ -1,0 +1,39 @@
+package com.dinet.pedidos.domain.model;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+/**
+ * Modelo de dominio para la carga de idempotencia.
+ */
+public class CargaIdempotencia {
+
+    private UUID id;
+    private String idempotencyKey;
+    private String archivoHash;
+    private LocalDateTime createdAt;
+
+    public CargaIdempotencia(UUID id, String idempotencyKey, String archivoHash, LocalDateTime createdAt) {
+        this.id = id;
+        this.idempotencyKey = idempotencyKey;
+        this.archivoHash = archivoHash;
+        this.createdAt = createdAt;
+    }
+
+    // Getters
+    public UUID getId() {
+        return id;
+    }
+
+    public String getIdempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public String getArchivoHash() {
+        return archivoHash;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+}

@@ -1,0 +1,35 @@
+* Host localhost:8080 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0*   Trying [::1]:8080...
+* Connected to localhost (::1) port 8080
+* using HTTP/1.x
+> POST /pedidos/cargar HTTP/1.1
+> Host: localhost:8080
+> User-Agent: curl/8.14.1
+> Accept: */*
+> Authorization: Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ0ZXN0dXNlciIsImF1ZCI6ImFjY291bnQiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiaXNzIjoibW9jay1qd3QtaXNzdWVyIiwibmFtZSI6Ik1vY2sgVXNlciAtIHRlc3R1c2VyIiwicHJlZmVycmVkX3VzZXJuYW1lIjoidGVzdHVzZXIiLCJleHAiOjE3Njg2OTY1NDgsImdpdmVuX25hbWUiOiJNb2NrIiwiaWF0IjoxNzY4NjkyOTQ4LCJmYW1pbHlfbmFtZSI6IlVzZXIifQ.i3a8BAnneTpzeAClqznI31afZ2nkUhIV6SccS84bBYiUWrA6buyhHAFVtCY6QOfpq4nP2FlpvheMdyxLTpC1Mq7B53rGnp6_xL0qTJWLq5CihoSahs5vc7XISHKXN0VpicYQfMgNx8LMtAb0QbBAP-YgfS6uPa1Ubad68tayW1uGAwNd6f1Pkw4mdfVy73g0ozd_pi3CDuzLYDcPiL7EHshw33OQIYrgLkEODeACJLXRp6E0D2y9u2R1iTgqydi-sfsThdlkys7D_c7lmi9AJVmT1C87ak93ph3uvVzZgIKNlk0gj1XT3QXGPZf5sK5IZ0Pa5cj1BZr9RTyeaTRMpA
+> Idempotency-Key: 9e717039-6487-4ba9-bd8b-a7b2a6536fa3
+> Content-Length: 753
+> Content-Type: multipart/form-data; boundary=------------------------u7maLPY5PFBwDaLDBJOJVI
+> 
+} [753 bytes data]
+* upload completely sent off: 753 bytes
+< HTTP/1.1 401 
+< Vary: Origin
+< Vary: Access-Control-Request-Method
+< Vary: Access-Control-Request-Headers
+< WWW-Authenticate: Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Signed JWT rejected: Invalid signature", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1", resource_metadata="http://localhost:8080/.well-known/oauth-protected-resource"
+< X-Content-Type-Options: nosniff
+< X-XSS-Protection: 0
+< Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+< Pragma: no-cache
+< Expires: 0
+< X-Frame-Options: DENY
+< Content-Length: 0
+< Date: Sat, 17 Jan 2026 23:40:38 GMT
+< 
+100   753    0     0  100   753      0   111k --:--:-- --:--:-- --:--:--  122k
+* Connection #0 to host localhost left intact
