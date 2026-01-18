@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
                 getCorrelationId(),
                 Instant.now()
         );
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+        return ResponseEntity.status(422).body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

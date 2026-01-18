@@ -25,6 +25,7 @@ import com.dinet.pedidos.application.dto.ErrorCarga;
 import com.dinet.pedidos.application.dto.PedidoCsvRow;
 import com.dinet.pedidos.application.dto.PedidoCsvRowConLinea;
 import com.dinet.pedidos.application.dto.ResultadoCarga;
+import com.dinet.pedidos.application.port.out.IdempotenciaPort;
 import com.dinet.pedidos.domain.exception.DomainException;
 import com.dinet.pedidos.domain.exception.TipoError;
 import com.dinet.pedidos.domain.model.Cliente;
@@ -34,13 +35,12 @@ import com.dinet.pedidos.domain.model.NumeroPedido;
 import com.dinet.pedidos.domain.model.Pedido;
 import com.dinet.pedidos.domain.model.Zona;
 import com.dinet.pedidos.domain.model.ZonaId;
-import com.dinet.pedidos.domain.port.CargarPedidosUseCase;
+import com.dinet.pedidos.application.port.in.CargarPedidosUseCase;
 import com.dinet.pedidos.domain.port.ClienteRepository;
 import com.dinet.pedidos.domain.port.IdempotenciaRepository;
 import com.dinet.pedidos.domain.port.PedidoRepository;
 import com.dinet.pedidos.domain.port.ZonaRepository;
 import com.dinet.pedidos.domain.service.ValidadorPedido;
-import com.dinet.pedidos.infrastructure.service.IdempotenciaService;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 
@@ -61,7 +61,7 @@ public class CargarPedidosService implements CargarPedidosUseCase {
     private final ClienteRepository clienteRepository;
     private final ZonaRepository zonaRepository;
     private final IdempotenciaRepository idempotenciaRepository;
-    private final IdempotenciaService idempotenciaService;
+    private final IdempotenciaPort idempotenciaPort;
     private final ValidadorPedido validadorPedido;
 
     @Value("${batch.size:100}")
@@ -80,11 +80,11 @@ public class CargarPedidosService implements CargarPedidosUseCase {
             log.debug("Archivo leído en memoria. Tamaño: {} bytes", contenidoArchivo.length);
 
             // 1. Calcular hash SHA-256 del archivo
-            String archivoHash = idempotenciaService.calcularHashSHA256(contenidoArchivo);
+            String archivoHash = idempotenciaPort.calcularHashSHA256(contenidoArchivo);
             log.info("Hash del archivo calculado: {}", archivoHash);
 
             // 2. Verificar idempotencia
-            if (idempotenciaService.verificarIdempotencia(idempotencyKey, archivoHash)) {
+            if (idempotenciaPort.verificarIdempotencia(idempotencyKey, archivoHash)) {
                 log.warn("Carga duplicada detectada. IdempotencyKey: {}, Hash: {}", idempotencyKey, archivoHash);
                 return ResultadoCarga.builder()
                         .totalProcesados(0)
@@ -120,7 +120,7 @@ public class CargarPedidosService implements CargarPedidosUseCase {
 
             // 5. Registrar carga en idempotencia
             try {
-                idempotenciaService.registrarCarga(idempotencyKey, archivoHash);
+                idempotenciaPort.registrarCarga(idempotencyKey, archivoHash);
                 log.info("Carga registrada en idempotencia. IdempotencyKey: {}, Hash: {}", idempotencyKey, archivoHash);
             } catch (Exception e) {
                 // Si falla el registro de idempotencia (por rollback, duplicado, etc.), no

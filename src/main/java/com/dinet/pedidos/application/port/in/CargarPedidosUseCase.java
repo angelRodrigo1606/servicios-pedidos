@@ -1,4 +1,4 @@
-package com.dinet.pedidos.domain.port;
+package com.dinet.pedidos.application.port.in;
 
 import com.dinet.pedidos.application.dto.ResultadoCarga;
 
@@ -13,7 +13,7 @@ public interface CargarPedidosUseCase {
     /**
      * Ejecuta la carga masiva de pedidos desde un archivo CSV.
      *
-     * @param archivoCSV el stream del archivo CSV con los pedidos
+     * @param archivoCSV     el stream del archivo CSV con los pedidos
      * @param idempotencyKey clave de idempotencia para evitar cargas duplicadas
      * @return el resultado de la carga con estadísticas y errores
      */

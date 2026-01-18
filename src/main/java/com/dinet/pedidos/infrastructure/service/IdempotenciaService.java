@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.dinet.pedidos.application.port.out.IdempotenciaPort;
 import com.dinet.pedidos.domain.port.IdempotenciaRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class IdempotenciaService {
+public class IdempotenciaService implements IdempotenciaPort {
 
     private final IdempotenciaRepository idempotenciaRepository;
 
@@ -81,7 +82,7 @@ public class IdempotenciaService {
     /**
      * Verifica si una carga con la combinación clave+hash ya fue procesada.
      *
-     * @param key Idempotency-Key del cliente
+     * @param key  Idempotency-Key del cliente
      * @param hash Hash SHA-256 del contenido del archivo
      * @return true si la carga ya existe (fue procesada antes), false si es nueva
      */
@@ -106,11 +107,11 @@ public class IdempotenciaService {
      * Utiliza REQUIRES_NEW para garantizar que el registro se guarde en una
      * transacción separada. Esto es importante para manejar la concurrencia:
      * - Si dos requests intentan cargar el mismo archivo simultáneamente,
-     *   solo uno logrará insertar en la tabla de idempotencia
+     * solo uno logrará insertar en la tabla de idempotencia
      * - El segundo recibirá una DataIntegrityViolationException (constraint unique)
-     *   que será tratada como un caso de idempotencia exitoso
+     * que será tratada como un caso de idempotencia exitoso
      *
-     * @param key Idempotency-Key del cliente
+     * @param key  Idempotency-Key del cliente
      * @param hash Hash SHA-256 del contenido del archivo
      * @throws RuntimeException si hay error inesperado al registrar
      */
@@ -124,7 +125,8 @@ public class IdempotenciaService {
                 log.error("Error registrando idempotencia: {}", e.getMessage());
                 throw e;
             }
-            // Ignorar otros errores de runtime - probablemente son constraint violations esperadas
+            // Ignorar otros errores de runtime - probablemente son constraint violations
+            // esperadas
             log.warn("Error runtime al registrar idempotencia (probablemente esperado): {}", e.getMessage());
         } catch (Exception e) {
             log.error("Error inesperado al registrar carga en idempotencia. Key: {}, Hash: {}", key, hash, e);

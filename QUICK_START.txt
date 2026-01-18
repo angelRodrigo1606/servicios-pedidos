@@ -120,7 +120,7 @@ CÓMO USAR - DESARROLLO LOCAL
 ───────────────────────────────────────────────────────────────────────────
 
 1. Ejecutar la aplicación con perfil dev:
-   $ mvn spring-boot:run -Dspring-boot.run.arguments="--spring.profiles.active=dev"
+   $ 
 
 2. Generar token:
    $ curl http://localhost:8080/api/test/quick-token
