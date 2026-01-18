@@ -14,22 +14,22 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PedidoCsvRow {
-    
-    @CsvBindByName(column = "numero_pedido", required = true)
+
+    @CsvBindByName(column = "numeroPedido", required = true)
     private String numeroPedido;
-    
-    @CsvBindByName(column = "cliente_id", required = true)
+
+    @CsvBindByName(column = "clienteId", required = true)
     private String clienteId;
-    
-    @CsvBindByName(column = "fecha_entrega", required = true)
+
+    @CsvBindByName(column = "fechaEntrega", required = true)
     private String fechaEntrega;
-    
+
     @CsvBindByName(column = "estado", required = true)
     private String estado;
-    
-    @CsvBindByName(column = "zona_entrega", required = true)
+
+    @CsvBindByName(column = "zonaId", required = true)
     private String zonaEntrega;
-    
-    @CsvBindByName(column = "requiere_refrigeracion", required = true)
+
+    @CsvBindByName(column = "requiereRefrigeracion", required = true)
     private String requiereRefrigeracion;
 }

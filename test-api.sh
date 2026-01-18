@@ -43,6 +43,45 @@ function print_info() {
     echo -e "${YELLOW}ℹ $1${NC}"
 }
 
+function cleanup() {
+    print_header "Limpieza de Contenedores"
+    docker compose down
+    print_success "Entorno Docker detenido."
+}
+
+function wait_for_service() {
+    print_info "Esperando a que el servicio esté disponible en $API_URL..."
+    local retries=30
+    local count=0
+    while [ $count -lt $retries ]; do
+        if curl -s "$API_URL$HEALTH_ENDPOINT" | grep -q "UP"; then
+            print_success "Servicio arriba!"
+            return 0
+        fi
+        count=$((count + 1))
+        echo -n "."
+        sleep 2
+    done
+    print_error "El servicio no levantó después de $((retries * 2)) segundos."
+    exit 1
+}
+
+# Trap para asegurar limpieza al salir (ctrl+c o error)
+trap cleanup EXIT
+
+# =============================================================================
+# 0. PREPARACIÓN DEL ENTORNO
+# =============================================================================
+print_header "0. Preparación del Entorno (Docker)"
+
+print_info "Construyendo el proyecto (Maven)..."
+./mvnw clean package -DskipTests || mvn clean package -DskipTests
+
+print_info "Levantando contenedores..."
+docker compose up -d --build
+
+wait_for_service
+
 # =============================================================================
 # 1. VERIFICAR HEALTH
 # =============================================================================
@@ -211,9 +250,9 @@ echo "Respuesta (esperado: 400 Bad Request):"
 echo "$RESPONSE" | jq '.' 2>/dev/null || echo "$RESPONSE"
 
 # =============================================================================
-# Cleanup
+# Cleanup Archivos Temporales
 # =============================================================================
-print_header "Limpieza"
+print_header "Limpieza de Archivos"
 
 rm -f "$CSV_FILE" "$EMPTY_FILE" "$TXT_FILE"
 print_success "Archivos temporales eliminados"
@@ -233,3 +272,5 @@ echo "  - http://$API_URL/swagger-ui.html"
 
 echo ""
 print_success "Testing completado"
+# La función cleanup definida en el trap se ejecutará automáticamente aquí
+

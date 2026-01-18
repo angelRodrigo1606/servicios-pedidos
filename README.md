@@ -18,10 +18,27 @@ Aplicación Spring Boot para la carga masiva de pedidos desde archivos CSV. La a
 - **Java 17+**
 - **Maven 3.8+**
 - **PostgreSQL 12+** (o la base de datos configurada)
+- **Docker** y **Docker Compose**
 
 ## Construcción y Ejecución
 
-### Compilar el proyecto
+### Ejecución rápida con Docker
+
+La forma más sencilla de ejecutar la aplicación y la base de datos es usando Docker Compose:
+
+```bash
+# Construir imagen y levantar servicios
+docker compose up -d --build
+
+# Ejecutar pruebas de integración
+./test-api.sh
+
+# Detener entorno y limpiar
+docker compose down
+```
+
+### Compilar el proyecto localmente
+
 
 ```bash
 mvn clean compile

@@ -18,6 +18,9 @@ import com.dinet.pedidos.application.dto.ResultadoCarga;
 import com.dinet.pedidos.application.port.in.CargarPedidosUseCase;
 import com.dinet.pedidos.infrastructure.rest.dto.CargaResponse;
 import com.dinet.pedidos.infrastructure.rest.dto.DtoMappers;
+import com.dinet.pedidos.infrastructure.rest.dto.ErrorResponse;
+import java.time.Instant;
+import java.util.Collections;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -52,21 +55,30 @@ public class PedidoController {
     @ApiResponse(responseCode = "500", description = "Error interno del servidor al procesar la carga")
     @PostMapping("/cargar")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<CargaResponse> cargarPedidos(
+    public ResponseEntity<?> cargarPedidos(
             @RequestHeader("Idempotency-Key") @NotBlank String idempotencyKey,
             @RequestParam("file") MultipartFile file) throws IOException {
-        if (file == null || file.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-        if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-        if (file.getOriginalFilename() == null || !file.getOriginalFilename().toLowerCase().endsWith(".csv")) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+
         String correlationId = UUID.randomUUID().toString();
         MDC.put("correlationId", correlationId);
+
         try {
+            if (file == null || file.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(new ErrorResponse("BadRequest", "El archivo es nulo o está vacío",
+                                Collections.emptyList(), correlationId, Instant.now()));
+            }
+            if (idempotencyKey == null || idempotencyKey.isBlank()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(new ErrorResponse("BadRequest", "El header Idempotency-Key es requerido",
+                                Collections.emptyList(), correlationId, Instant.now()));
+            }
+            if (file.getOriginalFilename() == null || !file.getOriginalFilename().toLowerCase().endsWith(".csv")) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(new ErrorResponse("BadRequest", "Solo se permiten archivos con extensión .csv",
+                                Collections.emptyList(), correlationId, Instant.now()));
+            }
+
             ResultadoCarga resultado = cargarPedidosUseCase.ejecutar(file.getInputStream(), idempotencyKey);
             CargaResponse response = DtoMappers.toCargaResponse(resultado, correlationId);
             return ResponseEntity.ok(response);

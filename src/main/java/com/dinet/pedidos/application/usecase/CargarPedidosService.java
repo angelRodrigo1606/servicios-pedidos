@@ -25,6 +25,7 @@ import com.dinet.pedidos.application.dto.ErrorCarga;
 import com.dinet.pedidos.application.dto.PedidoCsvRow;
 import com.dinet.pedidos.application.dto.PedidoCsvRowConLinea;
 import com.dinet.pedidos.application.dto.ResultadoCarga;
+import com.dinet.pedidos.application.port.in.CargarPedidosUseCase;
 import com.dinet.pedidos.application.port.out.IdempotenciaPort;
 import com.dinet.pedidos.domain.exception.DomainException;
 import com.dinet.pedidos.domain.exception.TipoError;
@@ -35,9 +36,7 @@ import com.dinet.pedidos.domain.model.NumeroPedido;
 import com.dinet.pedidos.domain.model.Pedido;
 import com.dinet.pedidos.domain.model.Zona;
 import com.dinet.pedidos.domain.model.ZonaId;
-import com.dinet.pedidos.application.port.in.CargarPedidosUseCase;
 import com.dinet.pedidos.domain.port.ClienteRepository;
-import com.dinet.pedidos.domain.port.IdempotenciaRepository;
 import com.dinet.pedidos.domain.port.PedidoRepository;
 import com.dinet.pedidos.domain.port.ZonaRepository;
 import com.dinet.pedidos.domain.service.ValidadorPedido;
@@ -60,7 +59,6 @@ public class CargarPedidosService implements CargarPedidosUseCase {
     private final PedidoRepository pedidoRepository;
     private final ClienteRepository clienteRepository;
     private final ZonaRepository zonaRepository;
-    private final IdempotenciaRepository idempotenciaRepository;
     private final IdempotenciaPort idempotenciaPort;
     private final ValidadorPedido validadorPedido;
 
