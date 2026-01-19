@@ -102,6 +102,7 @@ public class CargarPedidosService implements CargarPedidosUseCase {
             List<ErrorCarga> todosLosErrores = new ArrayList<>();
             int totalExitosos = 0;
             int totalFallidos = 0;
+            Set<String> pedidosProcesadosEnRequest = new java.util.HashSet<>();
 
             for (int i = 0; i < filas.size(); i += batchSize) {
                 int fin = Math.min(i + batchSize, filas.size());
@@ -110,7 +111,7 @@ public class CargarPedidosService implements CargarPedidosUseCase {
 
                 log.info("Procesando batch {} (filas {} a {})", numeroBatch, i + 1, fin);
 
-                ResultadoBatch resultadoBatch = procesarBatch(batch, numeroBatch);
+                ResultadoBatch resultadoBatch = procesarBatch(batch, numeroBatch, pedidosProcesadosEnRequest);
                 todosLosErrores.addAll(resultadoBatch.errores());
                 totalExitosos += resultadoBatch.exitosos();
                 totalFallidos += resultadoBatch.fallidos();
@@ -194,7 +195,8 @@ public class CargarPedidosService implements CargarPedidosUseCase {
     /**
      * Procesa un batch de filas CSV.
      */
-    private ResultadoBatch procesarBatch(List<PedidoCsvRowConLinea> batch, int numeroBatch) {
+    private ResultadoBatch procesarBatch(List<PedidoCsvRowConLinea> batch, int numeroBatch,
+            Set<String> pedidosProcesadosEnRequest) {
         log.debug("Procesando batch {}. Filas: {}", numeroBatch, batch.size());
 
         // a. Extraer todos los clienteIds únicos del batch
@@ -253,6 +255,19 @@ public class CargarPedidosService implements CargarPedidosUseCase {
         List<ErrorCarga> erroresBatch = new ArrayList<>();
 
         for (PedidoCsvRowConLinea fila : batch) {
+
+            // Validar duplicados dentro del mismo archivo
+            if (pedidosProcesadosEnRequest.contains(fila.numeroPedido())) {
+                erroresBatch.add(ErrorCarga.builder()
+                        .linea(fila.numeroLinea())
+                        .numeroPedido(fila.numeroPedido())
+                        .tipoError(TipoError.DUPLICADO.name())
+                        .mensaje("Duplicado en el archivo: El número de pedido ya apareció previamente en este archivo")
+                        .build());
+                continue;
+            }
+            pedidosProcesadosEnRequest.add(fila.numeroPedido());
+
             Optional<ErrorCarga> error = validarFila(fila, clientesMap, zonasMap, numerosDuplicadosSet);
 
             if (error.isPresent()) {

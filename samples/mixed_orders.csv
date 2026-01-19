@@ -1,6 +1,6 @@
 numero_pedido,cliente_id,fecha_entrega,estado,zona_id,refrigeracion_requerida
 MIX2026001,1,2026-02-15,pendiente,ZONA1,false
-MIX2026001,2,2026-02-18,confirmado,ZONA2,true
+MIX2026002,2,2026-02-18,confirmado,ZONA2,true
 MIX2026003,3,2026-02-20,pendiente,ZONA3,false
 MIX2026004,4,2026-02-22,confirmado,ZONA4,false
 MIX2026005,1,2026-02-25,pendiente,ZONA1,true
