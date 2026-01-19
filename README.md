@@ -11,6 +11,17 @@ Antes de comenzar, asegúrese de tener instalado lo siguiente en su sistema:
 *   **Node.js & npm** (Opcional): Necesario solo si va a instalar Newman para las pruebas automatizadas de Postman.
 *   **Git**: Para clonar y manejar el repositorio.
 
+## ✅ Checklist de Inicialización
+
+Antes de ejecutar el proyecto por primera vez, verifique:
+
+- [ ] Docker Desktop está corriendo
+- [ ] Puerto 8080 está disponible
+- [ ] Git configurado con `core.autocrlf=false` (Windows)
+- [ ] Permisos de ejecución en scripts: `chmod +x cargar_pedidos.sh mvnw` (Linux/Mac)
+- [ ] (Opcional) Newman instalado: `npm install -g newman`
+- [ ] Limpiar contenedores previos: `docker compose down -v`
+
 ## 🚀 Ejecución Local (Docker)
 
 El proyecto está configurado con Docker Compose para levantar tanto la base de datos (PostgreSQL) como la aplicación.
@@ -20,6 +31,11 @@ El proyecto está configurado con Docker Compose para levantar tanto la base de 
    git clone https://github.com/angelRodrigo1606/servicios-pedidos.git
    cd servicios-pedidos
    ```
+   nota:
+   (Linux/Mac) Dar permisos de ejecución a los scripts
+   chmod +x cargar_pedidos.sh mvnw y Limpiar cualquier contenedor previo
+   docker compose down -v
+
 
 2. **Construir y levantar los contenedores:**
    ```bash
@@ -90,3 +106,31 @@ chmod +x cargar_pedidos.sh
 **Notas:** 
 - Los archivos de ejemplo para la carga se encuentran en la carpeta `/samples`.
 - Asegúrese de que el puerto 8080 esté libre antes de iniciar Docker.
+
+---
+
+## 🔐 Seguridad
+
+**⚠️ IMPORTANTE**: Los endpoints de generación de tokens en `/api/test/*` están diseñados ÚNICAMENTE para desarrollo y testing. 
+
+**NO deben estar habilitados en producción.**
+
+Para deshabilitarlos en producción, modifique el perfil de Spring o elimine el controlador `TestTokenController`.
+
+## 🤝 Contribución
+
+1. Fork el proyecto
+2. Cree una rama para su feature (`git checkout -b feature/nueva-funcionalidad`)
+3. Commit sus cambios (`git commit -am 'Agrega nueva funcionalidad'`)
+4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
+5. Abra un Pull Request
+
+---
+
+## 📧 Contacto
+
+Para preguntas o soporte, abra un issue en el repositorio de GitHub.
+
+---
+
+**Desarrollado con dedicación**
