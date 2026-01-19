@@ -23,14 +23,14 @@ El proyecto está configurado con Docker Compose para levantar tanto la base de 
 
 2. **Construir y levantar los contenedores:**
    ```bash
-   docker-compose up --build
+   docker compose up --build
    ```
    
    La aplicación estará disponible en: http://localhost:8080
 
 3. **Detener los servicios:**
    ```bash
-   docker-compose down
+   docker compose down
    ```
 
 ## 🧪 Pruebas y Scripts
@@ -78,6 +78,7 @@ chmod +x cargar_pedidos.sh
 | GET | [http://localhost:8080/api/test/quick-token](http://localhost:8080/api/test/quick-token) | Generar token JWT rápido (testuser) |
 | GET | [http://localhost:8080/api/test/multi-tokens](http://localhost:8080/api/test/multi-tokens) | Generar múltiples tokens de prueba |
 | POST | [http://localhost:8080/api/test/generate-token](http://localhost:8080/api/test/generate-token?username=testuser&expirationSeconds=3600&role=ROLE_USER) | Generar token personalizado |
+| GET | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) | OpenApi |
 
 ### 🔒 REQUIERE AUTENTICACIÓN (Bearer Token)
 
