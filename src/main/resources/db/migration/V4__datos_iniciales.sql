@@ -1,11 +1,10 @@
 -- Insertar datos iniciales para clientes
 INSERT INTO clientes (id, activo, created_at) VALUES
-('CLI-001', true, CURRENT_TIMESTAMP),
-('CLI-002', true, CURRENT_TIMESTAMP),
-('CLI-003', true, CURRENT_TIMESTAMP),
-('CLI-004', true, CURRENT_TIMESTAMP),
-('CLI-005', true, CURRENT_TIMESTAMP);
-
+('1', true, CURRENT_TIMESTAMP),
+('2', true, CURRENT_TIMESTAMP),
+('3', true, CURRENT_TIMESTAMP),
+('4', true, CURRENT_TIMESTAMP),
+('5', true, CURRENT_TIMESTAMP);
 -- Insertar datos iniciales para zonas
 INSERT INTO zonas (id, soporte_refrigeracion, created_at) VALUES
 ('ZONA1', true, CURRENT_TIMESTAMP),
