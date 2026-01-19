@@ -1,0 +1,4 @@
+numero_pedido,cliente_id,fecha_entrega,estado,zona_id,refrigeracion_requerida
+TEST001,1,2026-02-15,PENDIENTE,ZONA1,false
+TEST002,2,2026-02-20,CONFIRMADO,ZONA2,true
+TEST003,3,2026-02-25,PENDIENTE,ZONA3,false

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "servicios-pedidos-collection",
     "name": "Servicios Pedidos - JWT Testing",
-    "description": "Colección de requests para testing de la aplicación con JWT",
+    "description": "Colección de requests para testing de la aplicación con JWT.\n\n## IMPORTANTE - Carga de Archivos\nPara las pruebas que envían archivos CSV:\n1. Importar la colección, ubicar en Postman desde la raíz del proyecto\n2. En cada request de 'Cargar Pedidos', ir a la pestaña 'Body'\n3. Click en 'Select Files' y elegir el archivo correspondiente de la carpeta 'samples/'\n4. Ejecutar primero 'Generate Token - Quick' para obtener el token automáticamente\n\n## Archivos de prueba disponibles:\n- samples/test_valid.csv - 3 pedidos válidos\n- samples/valid_orders.csv - 10 pedidos válidos\n- samples/valid_orders_mil.csv - 1000 pedidos válidos\n- samples/mixed_orders.csv - Pedidos válidos e inválidos mezclados\n- samples/invalid_orders.csv - Solo pedidos inválidos\n- samples/empty.csv - Archivo vacío\n- samples/document.txt - Archivo no-CSV",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -13,34 +13,81 @@
         "header": [],
         "url": {
           "raw": "{{base_url}}/actuator/health",
-          "host": ["{{base_url}}"],
-          "path": ["actuator", "health"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
         }
       }
     },
     {
       "name": "Generate Token - Quick",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.accessToken) {",
+              "    pm.collectionVariables.set('jwt_token', jsonData.accessToken);",
+              "    console.log('Token guardado en variable jwt_token');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
           "raw": "{{base_url}}/api/test/quick-token",
-          "host": ["{{base_url}}"],
-          "path": ["api", "test", "quick-token"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "test",
+            "quick-token"
+          ]
         },
-        "description": "Genera un token rápido con valores por defecto\n- Usuario: testuser\n- Expiración: 1 hora"
+        "description": "Genera un token rápido con valores por defecto\n- Usuario: testuser\n- Expiración: 1 hora\n\nEl token se guarda automáticamente en la variable {{jwt_token}}"
       },
       "response": []
     },
     {
       "name": "Generate Token - Custom",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.accessToken) {",
+              "    pm.collectionVariables.set('jwt_token', jsonData.accessToken);",
+              "    console.log('Token guardado en variable jwt_token');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [],
         "url": {
           "raw": "{{base_url}}/api/test/generate-token?username=testuser&expirationSeconds=3600&role=ROLE_USER",
-          "host": ["{{base_url}}"],
-          "path": ["api", "test", "generate-token"],
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "test",
+            "generate-token"
+          ],
           "query": [
             {
               "key": "username",
@@ -67,15 +114,45 @@
         "header": [],
         "url": {
           "raw": "{{base_url}}/api/test/multi-tokens",
-          "host": ["{{base_url}}"],
-          "path": ["api", "test", "multi-tokens"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "test",
+            "multi-tokens"
+          ]
         },
         "description": "Genera múltiples tokens para diferentes usuarios (user1, user2, admin)"
       },
       "response": []
     },
     {
-      "name": "Cargar Pedidos - Éxito",
+      "name": "Cargar Pedidos - Archivo Válido",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// Generar UUID único para Idempotency-Key",
+              "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+              "",
+              "// Si no hay token, obtener uno automáticamente",
+              "if (!pm.collectionVariables.get('jwt_token')) {",
+              "    pm.sendRequest({",
+              "        url: pm.collectionVariables.get('base_url') + '/api/test/quick-token',",
+              "        method: 'GET'",
+              "    }, function (err, res) {",
+              "        if (!err && res.json().accessToken) {",
+              "            pm.collectionVariables.set('jwt_token', res.json().accessToken);",
+              "        }",
+              "    });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -86,7 +163,7 @@
           },
           {
             "key": "Idempotency-Key",
-            "value": "{{$randomUUID}}",
+            "value": "{{idempotency_key}}",
             "type": "text"
           }
         ],
@@ -96,28 +173,233 @@
             {
               "key": "file",
               "type": "file",
-              "src": "/path/to/pedidos.csv",
-              "disabled": false
+              "src": "samples/test_valid.csv",
+              "description": "Seleccionar: samples/test_valid.csv"
             }
           ]
         },
         "url": {
           "raw": "{{base_url}}/pedidos/cargar",
-          "host": ["{{base_url}}"],
-          "path": ["pedidos", "cargar"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
         },
-        "description": "Carga pedidos desde archivo CSV\n\nHeaders requeridos:\n- Authorization: Bearer <token>\n- Idempotency-Key: UUID único\n\nBody:\n- file: archivo CSV"
+        "description": "Carga pedidos válidos desde archivo CSV\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/test_valid.csv\n\nResultado esperado: 200 OK con resumen de pedidos cargados"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Archivo Grande (1000 registros)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+              "",
+              "if (!pm.collectionVariables.get('jwt_token')) {",
+              "    pm.sendRequest({",
+              "        url: pm.collectionVariables.get('base_url') + '/api/test/quick-token',",
+              "        method: 'GET'",
+              "    }, function (err, res) {",
+              "        if (!err && res.json().accessToken) {",
+              "            pm.collectionVariables.set('jwt_token', res.json().accessToken);",
+              "        }",
+              "    });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/valid_orders_mil.csv",
+              "description": "Seleccionar: samples/valid_orders_mil.csv"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
+        },
+        "description": "Carga archivo grande con 1000 pedidos válidos\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/valid_orders_mil.csv\n\nResultado esperado: 200 OK"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Archivo Mixto",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+              "",
+              "if (!pm.collectionVariables.get('jwt_token')) {",
+              "    pm.sendRequest({",
+              "        url: pm.collectionVariables.get('base_url') + '/api/test/quick-token',",
+              "        method: 'GET'",
+              "    }, function (err, res) {",
+              "        if (!err && res.json().accessToken) {",
+              "            pm.collectionVariables.set('jwt_token', res.json().accessToken);",
+              "        }",
+              "    });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/mixed_orders.csv",
+              "description": "Seleccionar: samples/mixed_orders.csv"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
+        },
+        "description": "Carga archivo con pedidos válidos e inválidos mezclados\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/mixed_orders.csv\n\nResultado esperado: 200 OK con detalles de éxitos y errores"
+      },
+      "response": []
+    },
+    {
+      "name": "Cargar Pedidos - Archivo Inválido",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+              "",
+              "if (!pm.collectionVariables.get('jwt_token')) {",
+              "    pm.sendRequest({",
+              "        url: pm.collectionVariables.get('base_url') + '/api/test/quick-token',",
+              "        method: 'GET'",
+              "    }, function (err, res) {",
+              "        if (!err && res.json().accessToken) {",
+              "            pm.collectionVariables.set('jwt_token', res.json().accessToken);",
+              "        }",
+              "    });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/invalid_orders.csv",
+              "description": "Seleccionar: samples/invalid_orders.csv"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/pedidos/cargar",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
+        },
+        "description": "Carga archivo con todos los pedidos inválidos\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/invalid_orders.csv\n\nResultado esperado: 200 OK pero con 0 pedidos cargados y errores detallados"
       },
       "response": []
     },
     {
       "name": "Cargar Pedidos - Sin Token",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
           {
             "key": "Idempotency-Key",
-            "value": "{{$randomUUID}}",
+            "value": "{{idempotency_key}}",
             "type": "text"
           }
         ],
@@ -127,22 +409,38 @@
             {
               "key": "file",
               "type": "file",
-              "src": "/path/to/pedidos.csv",
-              "disabled": false
+              "src": "samples/test_valid.csv",
+              "description": "Seleccionar: samples/test_valid.csv"
             }
           ]
         },
         "url": {
           "raw": "{{base_url}}/pedidos/cargar",
-          "host": ["{{base_url}}"],
-          "path": ["pedidos", "cargar"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
         },
-        "description": "Intenta cargar pedidos sin token\nResultado esperado: 401 Unauthorized"
+        "description": "Intenta cargar pedidos sin token de autorización\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/test_valid.csv\n\nResultado esperado: 401 Unauthorized"
       },
       "response": []
     },
     {
       "name": "Cargar Pedidos - Token Inválido",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -153,7 +451,7 @@
           },
           {
             "key": "Idempotency-Key",
-            "value": "{{$randomUUID}}",
+            "value": "{{idempotency_key}}",
             "type": "text"
           }
         ],
@@ -163,22 +461,48 @@
             {
               "key": "file",
               "type": "file",
-              "src": "/path/to/pedidos.csv",
-              "disabled": false
+              "src": "samples/test_valid.csv",
+              "description": "Seleccionar: samples/test_valid.csv"
             }
           ]
         },
         "url": {
           "raw": "{{base_url}}/pedidos/cargar",
-          "host": ["{{base_url}}"],
-          "path": ["pedidos", "cargar"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
         },
-        "description": "Intenta cargar pedidos con token inválido\nResultado esperado: 401 Unauthorized"
+        "description": "Intenta cargar pedidos con token inválido\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/test_valid.csv\n\nResultado esperado: 401 Unauthorized"
       },
       "response": []
     },
     {
       "name": "Cargar Pedidos - Sin Idempotency-Key",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// No generar UUID - esta prueba verifica que el header es requerido",
+              "if (!pm.collectionVariables.get('jwt_token')) {",
+              "    pm.sendRequest({",
+              "        url: pm.collectionVariables.get('base_url') + '/api/test/quick-token',",
+              "        method: 'GET'",
+              "    }, function (err, res) {",
+              "        if (!err && res.json().accessToken) {",
+              "            pm.collectionVariables.set('jwt_token', res.json().accessToken);",
+              "        }",
+              "    });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -194,22 +518,49 @@
             {
               "key": "file",
               "type": "file",
-              "src": "/path/to/pedidos.csv",
-              "disabled": false
+              "src": "samples/test_valid.csv",
+              "description": "Seleccionar: samples/test_valid.csv"
             }
           ]
         },
         "url": {
           "raw": "{{base_url}}/pedidos/cargar",
-          "host": ["{{base_url}}"],
-          "path": ["pedidos", "cargar"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
         },
-        "description": "Intenta cargar pedidos sin Idempotency-Key\nResultado esperado: 400 Bad Request"
+        "description": "Intenta cargar pedidos sin el header Idempotency-Key\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/test_valid.csv\n\nResultado esperado: 400 Bad Request"
       },
       "response": []
     },
     {
       "name": "Cargar Pedidos - Archivo Vacío",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+              "",
+              "if (!pm.collectionVariables.get('jwt_token')) {",
+              "    pm.sendRequest({",
+              "        url: pm.collectionVariables.get('base_url') + '/api/test/quick-token',",
+              "        method: 'GET'",
+              "    }, function (err, res) {",
+              "        if (!err && res.json().accessToken) {",
+              "            pm.collectionVariables.set('jwt_token', res.json().accessToken);",
+              "        }",
+              "    });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -220,7 +571,7 @@
           },
           {
             "key": "Idempotency-Key",
-            "value": "{{$randomUUID}}",
+            "value": "{{idempotency_key}}",
             "type": "text"
           }
         ],
@@ -230,22 +581,49 @@
             {
               "key": "file",
               "type": "file",
-              "src": "/path/to/empty.csv",
-              "disabled": false
+              "src": "samples/empty.csv",
+              "description": "Seleccionar: samples/empty.csv"
             }
           ]
         },
         "url": {
           "raw": "{{base_url}}/pedidos/cargar",
-          "host": ["{{base_url}}"],
-          "path": ["pedidos", "cargar"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
         },
-        "description": "Intenta cargar archivo vacío\nResultado esperado: 400 Bad Request"
+        "description": "Intenta cargar archivo CSV vacío\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/empty.csv\n\nResultado esperado: 400 Bad Request"
       },
       "response": []
     },
     {
       "name": "Cargar Pedidos - Archivo No-CSV",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));",
+              "",
+              "if (!pm.collectionVariables.get('jwt_token')) {",
+              "    pm.sendRequest({",
+              "        url: pm.collectionVariables.get('base_url') + '/api/test/quick-token',",
+              "        method: 'GET'",
+              "    }, function (err, res) {",
+              "        if (!err && res.json().accessToken) {",
+              "            pm.collectionVariables.set('jwt_token', res.json().accessToken);",
+              "        }",
+              "    });",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -256,7 +634,7 @@
           },
           {
             "key": "Idempotency-Key",
-            "value": "{{$randomUUID}}",
+            "value": "{{idempotency_key}}",
             "type": "text"
           }
         ],
@@ -266,17 +644,22 @@
             {
               "key": "file",
               "type": "file",
-              "src": "/path/to/document.txt",
-              "disabled": false
+              "src": "samples/document.txt",
+              "description": "Seleccionar: samples/document.txt"
             }
           ]
         },
         "url": {
           "raw": "{{base_url}}/pedidos/cargar",
-          "host": ["{{base_url}}"],
-          "path": ["pedidos", "cargar"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pedidos",
+            "cargar"
+          ]
         },
-        "description": "Intenta cargar archivo con extensión no-CSV\nResultado esperado: 400 Bad Request"
+        "description": "Intenta cargar archivo con extensión no-CSV\n\n**PASO REQUERIDO:** En la pestaña Body, click en 'Select Files' y elegir: samples/document.txt\n\nResultado esperado: 400 Bad Request"
       },
       "response": []
     }
@@ -291,7 +674,13 @@
       "key": "jwt_token",
       "value": "",
       "type": "string",
-      "description": "Token JWT - Se obtiene del endpoint /api/test/quick-token"
+      "description": "Token JWT - Se genera automáticamente con pre-request scripts o ejecutando 'Generate Token - Quick'"
+    },
+    {
+      "key": "idempotency_key",
+      "value": "",
+      "type": "string",
+      "description": "UUID único para cada request - Se genera automáticamente en pre-request scripts"
     }
   ]
 }
